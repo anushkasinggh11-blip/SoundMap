@@ -1,0 +1,10 @@
+.player .clock { min-width: 20ch; font-size: .9rem; color: var(--accent); }
+.player .scrub > label { flex: 1 1 220px; }
+.player input[name="seek"] { flex: 1; min-width: 90px; }
+.player input[name="volume"] { width: 83px; }
+.player input[name="seconds"] { width: 95px; }
+.player .hint { margin-top: 5px; }
+.player-error:empty { display: none; }
+@media (max-width: 540px) {
+  .player .clock { flex: 1 1 100%; }
+}

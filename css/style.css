@@ -1,5 +1,6 @@
 @import url("layout.css");
 @import url("components.css");
+@import url("player.css");
 
 :root {
   color-scheme: dark;

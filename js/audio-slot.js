@@ -9,10 +9,8 @@ export function audioSlot(host, onChange, label = "audio") {
   const issue = shell.querySelector(".issue");
   const remove = shell.querySelector(".remove");
   const metadata = shell.querySelector(".file-meta");
-  const preview = shell.querySelector("audio");
   let track;
   let revision = 0;
-  let previewUrl;
 
   function announce(text, error = false) {
     issue.textContent = text;
@@ -20,15 +18,8 @@ export function audioSlot(host, onChange, label = "audio") {
   }
 
   function show(next) {
-    if (previewUrl) {
-      preview.pause();
-      preview.removeAttribute("src");
-      preview.load();
-      URL.revokeObjectURL(previewUrl);
-    }
-    previewUrl = null;
     track = next;
-    remove.hidden = metadata.hidden = preview.hidden = !track;
+    remove.hidden = metadata.hidden = !track;
     if (track) {
       const m = track.metadata;
       definitionList(metadata, [
@@ -37,8 +28,6 @@ export function audioSlot(host, onChange, label = "audio") {
         ["Channels", m.channels], ["Source sample rate", m.sourceRate ? m.sourceRate + " Hz" : "Unknown"],
         ["Source bit depth", m.bitDepth === null ? "Unavailable" : m.bitDepth + " bit"],
       ]);
-      previewUrl = URL.createObjectURL(track.file);
-      preview.src = previewUrl;
     }
     announce(track ? "" : "Choose a WAV, MP3, Ogg or browser-supported AAC/M4A.");
     onChange(track);

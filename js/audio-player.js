@@ -1,0 +1,122 @@
+import { clamp } from "./utilities.js";
+
+let context;
+export function audioContext() {
+  context ??= new AudioContext();
+  return context;
+}
+
+export function createPlayer() {
+  let buffer, node, output;
+  let cursor = 0;
+  let anchor = 0;
+  let rate = 1;
+  let volume = .55;
+  let frame = 0;
+  let revision = 0;
+  const listeners = new Set();
+
+  function position() {
+    return node ? Math.min(buffer.duration, cursor + Math.max(0, context.currentTime - anchor) * rate) : cursor;
+  }
+
+  function state() {
+    return { position: position(), duration: buffer?.duration ?? 0, playing: Boolean(node), rate, volume };
+  }
+
+  function emit() {
+    const value = state();
+    for (const listener of listeners) listener(value);
+  }
+
+  function tick() {
+    frame = 0;
+    emit();
+    if (node) frame = requestAnimationFrame(tick);
+  }
+
+  function detach() {
+    revision++;
+    if (node) {
+      node.onended = null;
+      node.stop();
+      node.disconnect();
+      node = null;
+    }
+    cancelAnimationFrame(frame);
+    frame = 0;
+  }
+
+  function gain() {
+    if (!output) {
+      output = audioContext().createGain();
+      output.gain.value = volume;
+      output.connect(context.destination);
+    }
+    return output;
+  }
+
+  function start(when = context.currentTime) {
+    if (cursor >= buffer.duration) cursor = 0;
+    node = context.createBufferSource();
+    node.buffer = buffer;
+    node.playbackRate.value = rate;
+    node.connect(gain());
+    anchor = when;
+    node.onended = () => {
+      node.disconnect();
+      node = null;
+      cursor = buffer.duration;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      emit();
+    };
+    node.start(when, cursor);
+    frame = requestAnimationFrame(tick);
+    emit();
+  }
+
+  function seek(time) {
+    const wasPlaying = Boolean(node);
+    detach();
+    cursor = clamp(time, 0, buffer?.duration ?? 0);
+    if (wasPlaying && cursor < buffer.duration) start();
+    else emit();
+  }
+
+  return {
+    state,
+    subscribe(listener) {
+      listeners.add(listener);
+      listener(state());
+      return () => listeners.delete(listener);
+    },
+    setBuffer(next) {
+      detach();
+      buffer = next;
+      cursor = 0;
+      emit();
+    },
+    async play(when) {
+      if (!buffer || node) return;
+      const ctx = audioContext();
+      const job = ++revision;
+      await ctx.resume();
+      if (job !== revision) return;
+      start(Math.max(ctx.currentTime, when ?? ctx.currentTime));
+    },
+    pause() { cursor = position(); detach(); emit(); },
+    stop() { detach(); cursor = 0; emit(); },
+    seek,
+    setVolume(value) {
+      volume = clamp(value, 0, 1);
+      if (output) output.gain.value = volume;
+      emit();
+    },
+    setRate(value) {
+      const time = position();
+      rate = value;
+      seek(time);
+    },
+  };
+}

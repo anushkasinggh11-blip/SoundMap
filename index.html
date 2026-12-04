@@ -14,6 +14,7 @@
   <main>
     <section id="workspace" aria-label="Audio Workspace">
       <div id="input-a"></div>
+      <div id="player-a"></div>
     </section>
   </main>
   <template id="audio-slot">
@@ -25,8 +26,32 @@
       </div>
       <p class="issue" role="status">Choose a WAV, MP3, Ogg or browser-supported AAC/M4A.</p>
       <dl class="file-meta" hidden></dl>
-      <audio controls preload="metadata" hidden></audio>
     </section>
+  </template>
+  <template id="player-controls">
+    <div class="player panel">
+      <div class="controls">
+        <button type="button" data-player="play">Play</button>
+        <button type="button" data-player="pause">Pause</button>
+        <button type="button" data-player="stop">Stop</button>
+        <button type="button" data-player="restart">Restart</button>
+        <output class="clock time">00:00.000 / 00:00.000</output>
+        <label>Volume <input name="volume" type="range" min="0" max="1" step=".01" value=".55"></label>
+        <label>Speed <select name="speed">
+          <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+          <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+        </select></label>
+      </div>
+      <div class="controls scrub">
+        <label>Seek <input name="seek" type="range" min="0" max="0" step=".001" value="0"></label>
+        <form class="jump controls">
+          <label>Jump to seconds <input name="seconds" type="number" min="0" step=".001" required></label>
+          <button type="submit">Jump</button>
+        </form>
+      </div>
+      <p class="hint">Space plays or pauses. Arrow keys move five seconds. Home returns to the start.</p>
+      <p class="player-error error" role="status"></p>
+    </div>
   </template>
   <script type="module" src="js/app.js"></script>
 </body>
