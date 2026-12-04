@@ -1,0 +1,9 @@
+main, .masthead { max-width: 1440px; padding-inline: clamp(10px, 3vw, 34px); margin-inline: auto; }
+.masthead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; padding-block: 12px; border-bottom: 1px solid var(--border); }
+.masthead p { color: var(--hint); font-size: .85rem; }
+nav, .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .38rem .62rem; }
+main { padding-block: 14px 36px; }
+.panel { border: 1px solid var(--border); background: var(--surface); padding: 10px; margin-block: 10px; min-width: 0; }
+.panel > h2 { margin-bottom: 7px; }
+.controls label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .2rem .4rem; min-width: 0; }
+.controls + .controls { margin-top: 7px; }

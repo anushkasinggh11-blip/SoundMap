@@ -1,0 +1,24 @@
+@import url("layout.css");
+@import url("components.css");
+
+:root {
+  color-scheme: dark;
+  background: #161919;
+  color: #e9edeb;
+  font: 15px/1.45 system-ui, sans-serif;
+  --surface: #1d2121;
+  --raised: #262c2c;
+  --text: #e9edeb;
+  --hint: #b0bcb9;
+  --border: #3d4846;
+  --accent: #92d6c1;
+  --warn: #ffb59e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1 { font-size: 1.52rem; letter-spacing: -.045em; }
+h2 { font-size: 1rem; }
+h3 { font-size: .9rem; }
+[hidden] { display: none !important; }
+:focus-visible, .picker:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }

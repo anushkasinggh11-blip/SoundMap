@@ -1,0 +1,27 @@
+button, input:not([type="range"], [type="checkbox"], [type="file"]), select, textarea, .button {
+  font: inherit;
+  font-size: .85rem;
+  color: inherit;
+  min-height: 34px;
+  max-width: 100%;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: .3rem .55rem;
+}
+button, .picker, select { cursor: pointer; }
+button:hover:not(:disabled), .picker:hover { border-color: var(--accent); }
+button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+input[type="range"], input[type="checkbox"] { accent-color: var(--accent); max-width: 100%; }
+.picker { position: relative; }
+.picker input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.upload { border: 1px dashed var(--border); background: var(--surface); padding: 10px; min-width: 0; }
+.upload.over { border-color: var(--accent); }
+.hint, .issue, .file-meta dt { color: var(--hint); font-size: .82rem; }
+.issue { min-height: 1.25rem; margin-top: 6px; }
+.issue.error, .error { color: var(--warn); }
+.file-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr)); gap: 5px 10px; margin-block: 6px; }
+.file-meta dd { overflow-wrap: anywhere; font-size: .9rem; }
+audio { display: block; width: min(450px, 100%); margin-top: 8px; }
+.time { font-variant-numeric: tabular-nums; font-family: ui-monospace, monospace; }
