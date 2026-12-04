@@ -15,6 +15,7 @@
     <section id="workspace" aria-label="Audio Workspace">
       <div id="input-a"></div>
       <div id="player-a"></div>
+      <div id="waveform-a"></div>
     </section>
   </main>
   <template id="audio-slot">
@@ -26,6 +27,24 @@
       </div>
       <p class="issue" role="status">Choose a WAV, MP3, Ogg or browser-supported AAC/M4A.</p>
       <dl class="file-meta" hidden></dl>
+    </section>
+  </template>
+  <template id="waveform-controls">
+    <section class="panel waveform-panel" aria-label="Waveform view">
+      <div class="controls wave-tools">
+        <h2>Waveform</h2>
+        <button type="button" data-wave="in">Zoom in</button>
+        <button type="button" data-wave="out">Zoom out</button>
+        <button type="button" data-wave="left">Pan left</button>
+        <button type="button" data-wave="right">Pan right</button>
+        <button type="button" data-wave="fit">Fit / reset</button>
+      </div>
+      <div class="plot">
+        <canvas class="wave-base" aria-label="Waveform amplitude over time"></canvas>
+        <canvas class="wave-overlay" aria-label="Click to seek or drag to select a time range"></canvas>
+      </div>
+      <p class="hint">Click to seek. Drag to select. Shift-drag to pan.</p>
+      <output class="selection time">No selection</output>
     </section>
   </template>
   <template id="player-controls">

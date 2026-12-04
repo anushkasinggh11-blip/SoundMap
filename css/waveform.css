@@ -1,0 +1,7 @@
+.wave-tools { margin-bottom: 7px; }
+.wave-tools h2 { margin-right: .4rem; }
+.plot { position: relative; overflow: hidden; }
+.wave-base, .wave-overlay { display: block; width: 100%; height: clamp(140px, 24vh, 240px); }
+.wave-overlay { position: absolute; inset: 0; touch-action: none; cursor: crosshair; }
+.waveform-panel .hint { margin-top: .35rem; }
+.selection { color: var(--accent); font-size: .83rem; display: block; }
