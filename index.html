@@ -16,6 +16,18 @@
       <div id="input-a"></div>
       <div id="player-a"></div>
       <div id="waveform-a"></div>
+      <section class="panel" id="frequency" aria-labelledby="frequency-title">
+        <div class="controls chart-tools">
+          <h2 id="frequency-title">Frequency analyzer</h2>
+          <label>Mode <select id="frequency-mode"><option value="spectrum">Spectrum</option><option value="bars">Live bars</option></select></label>
+          <label>FFT size <select id="fft-size">
+            <option>256</option><option>512</option><option>1024</option><option selected>2048</option><option>4096</option><option>8192</option>
+          </select></label>
+        </div>
+        <canvas class="frequency-plot chart" id="frequency-plot" aria-label="Frequency in hertz versus magnitude in decibels"></canvas>
+        <output class="time hint" id="frequency-reading"></output>
+        <p class="hint">Larger FFT sizes separate closer frequencies and cover a longer interval of audio.</p>
+      </section>
     </section>
   </main>
   <template id="audio-slot">

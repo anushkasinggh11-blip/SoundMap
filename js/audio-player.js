@@ -7,7 +7,7 @@ export function audioContext() {
 }
 
 export function createPlayer() {
-  let buffer, node, output;
+  let buffer, node, output, analyser;
   let cursor = 0;
   let anchor = 0;
   let rate = 1;
@@ -62,6 +62,7 @@ export function createPlayer() {
     node.buffer = buffer;
     node.playbackRate.value = rate;
     node.connect(gain());
+    if (analyser) node.connect(analyser);
     anchor = when;
     node.onended = () => {
       node.disconnect();
@@ -86,6 +87,14 @@ export function createPlayer() {
 
   return {
     state,
+    analyser() {
+      if (!analyser) {
+        analyser = audioContext().createAnalyser();
+        analyser.smoothingTimeConstant = 0;
+        if (node) node.connect(analyser);
+      }
+      return analyser;
+    },
     subscribe(listener) {
       listeners.add(listener);
       listener(state());

@@ -5,3 +5,7 @@
 .wave-overlay { position: absolute; inset: 0; touch-action: none; cursor: crosshair; }
 .waveform-panel .hint { margin-top: .35rem; }
 .selection { color: var(--accent); font-size: .83rem; display: block; }
+.chart-tools { margin-bottom: 7px; }
+.chart-tools h2 { margin-right: .4rem; }
+.chart { display: block; width: 100%; }
+.frequency-plot { height: clamp(145px, 23vh, 220px); }
