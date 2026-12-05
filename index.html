@@ -15,7 +15,30 @@
     <section id="workspace" aria-label="Audio Workspace">
       <div id="input-a"></div>
       <div id="player-a"></div>
+      <div class="controls panel">
+        <label>Analysis channel <select id="channel"><option value="mix">Mix</option></select></label>
+        <label>FFT window <select id="fft-window"><option value="hann">Hann</option><option value="rectangular">Rectangular</option></select></label>
+        <span class="hint">Channel and window apply to the sample-based views. Live bars show the output mix.</span>
+      </div>
       <div id="waveform-a"></div>
+      <section class="panel" id="spectrogram" aria-labelledby="spectrogram-title">
+        <div class="controls chart-tools">
+          <h2 id="spectrogram-title">Spectrogram</h2>
+          <label>Frequency scale <select id="frequency-scale"><option value="linear">Linear</option><option value="log">Logarithmic</option></select></label>
+          <label>Low Hz <input type="number" id="low-hz" min="0" value="0" step="1"></label>
+          <label>High Hz <input type="number" id="high-hz" min="0" value="0" step="1" aria-describedby="high-help"></label>
+          <label>Intensity range <input type="range" id="intensity" min="30" max="110" step="1" value="85"></label>
+        </div>
+        <p class="hint" id="high-help">Set high Hz to 0 for Nyquist. Use the waveform zoom controls to refine the time range.</p>
+        <div class="plot spectrogram-plot">
+          <canvas id="spectrogram-base" class="chart" aria-label="Spectrogram magnitude over time and frequency"></canvas>
+          <canvas id="spectrogram-overlay" class="chart" aria-label="Inspect or seek on the spectrogram"></canvas>
+        </div>
+        <div class="controls">
+          <p id="spectrogram-state" class="hint" role="status">Load audio to generate the spectrogram.</p>
+          <output id="spectrogram-reading" class="time hint"></output>
+        </div>
+      </section>
       <section class="panel" id="frequency" aria-labelledby="frequency-title">
         <div class="controls chart-tools">
           <h2 id="frequency-title">Frequency analyzer</h2>

@@ -1,0 +1,5 @@
+.spectrogram-plot { margin-block: 7px 5px; }
+.spectrogram-plot canvas { height: clamp(185px, 35vh, 350px); }
+#spectrogram-overlay { position: absolute; inset: 0; cursor: crosshair; }
+#low-hz, #high-hz { width: 6.7rem; }
+#intensity { width: 105px; }

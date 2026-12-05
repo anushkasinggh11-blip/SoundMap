@@ -49,7 +49,7 @@ export function drawFrequency(context, width, height, series, maxHz, bars = fals
   }
 }
 
-export function createFrequency(player) {
+export function createFrequency(player, getWindow = () => "hann", onFFT = () => {}) {
   const canvas = $("frequency-plot");
   const fftSize = $("fft-size");
   const mode = $("frequency-mode");
@@ -93,12 +93,12 @@ export function createFrequency(player) {
   }
 
   function reset() {
-    fft = createFFT(Number(fftSize.value));
+    fft = createFFT(Number(fftSize.value), getWindow());
     values = new Float32Array(Number(fftSize.value) / 2);
     compute(true);
   }
 
-  fftSize.onchange = reset;
+  fftSize.onchange = () => { reset(); onFFT(); };
   mode.onchange = () => compute(true);
   canvas.onpointermove = event => {
     if (!samples || mode.value === "bars" && !player.state().playing) return;

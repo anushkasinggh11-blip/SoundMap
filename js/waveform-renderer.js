@@ -212,13 +212,13 @@ export function createWaveform(host, player, onSelection = () => {}, onView = ()
   new ResizeObserver(redraw).observe(base);
   player.subscribe(value => { position = value.position; overlays(); });
   return {
-    setAudio(samples, rate) {
+    setAudio(samples, rate, preserve = false) {
       peaks = samples ? makePeaks(samples) : null;
       sampleRate = rate;
       duration = samples ? samples.length / rate : 0;
-      view = { start: 0, end: duration };
+      if (!preserve) view = { start: 0, end: duration };
       for (const button of buttons) button.disabled = !duration;
-      setSelection(null);
+      if (!preserve) setSelection(null);
       redraw();
       onView(view);
     },

@@ -2,6 +2,7 @@
 @import url("components.css");
 @import url("player.css");
 @import url("waveform.css");
+@import url("spectrogram.css");
 
 :root {
   color-scheme: dark;
