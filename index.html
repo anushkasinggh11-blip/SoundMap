@@ -107,6 +107,18 @@
         <p id="bookmark-state" class="hint" role="status"></p>
         <ul id="bookmark-list" class="event-list"></ul>
       </section>
+      <section class="panel" id="export-panel" aria-labelledby="export-title">
+        <h2 id="export-title">Export analysis</h2>
+        <div class="controls">
+          <button type="button" data-export="wave">Waveform PNG</button>
+          <button type="button" data-export="spec">Spectrogram PNG</button>
+          <button type="button" data-export="bookmarks">Bookmarks JSON</button>
+          <button type="button" data-export="json">Analysis JSON</button>
+          <button type="button" data-export="html">Annotation HTML</button>
+          <button type="button" data-export="wav">Selection WAV</button>
+        </div>
+        <p id="export-state" class="hint" role="status"></p>
+      </section>
     </section>
     <section id="compare" aria-label="Compare recordings" hidden>
       <section class="panel">

@@ -1,3 +1,4 @@
+import { createExports } from "./export-manager.js";
 import { createComparison } from "./comparison-view.js";
 import { createBookmarks } from "./bookmark-manager.js";
 import { createSegments } from "./segment-manager.js";
@@ -22,10 +23,32 @@ const waveform = createWaveform($("waveform-a"), player, selectRange, spectrogra
 const segments = createSegments(player, selectRange);
 const bookmarks = createBookmarks(player, waveform.setMarkers);
 const analysis = createAnalysisPanel(spectrogram.measure, player, waveform, selectRange);
+const exports = createExports(exportSnapshot);
+
+function getSettings() {
+  const ids = ["channel", "fft-size", "fft-window", "frequency-mode", "frequency-scale", "low-hz", "high-hz",
+    "intensity", "silence-threshold", "activity-threshold"];
+  return {
+    ...Object.fromEntries(ids.map(id => [id, $(id).value])),
+    rate: player.state().rate, volume: player.state().volume, view: waveform.snapshots().view,
+  };
+}
+
+function exportSnapshot() {
+  if (!track) return null;
+  const { selection, segments: annotations } = segments.snapshot();
+  const { stats, regions } = analysis.snapshot();
+  return {
+    track, wave: waveform.snapshots(), spectrogram: spectrogram.snapshot(),
+    report: { metadata: track.metadata, analysisSettings: getSettings(), statistics: stats,
+      regions, bookmarks: bookmarks.snapshot(), selection, annotations, comparison: comparison.snapshot() },
+  };
+}
 function selectRange(range) {
   waveform.setSelection(range);
   spectrogram.setSelection(range);
   segments.setSelection(range);
+  exports.refresh();
 }
 let track;
 
