@@ -110,6 +110,7 @@ export function createWaveform(host, player, onSelection = () => {}, onView = ()
   let position = 0;
   let gesture;
   let regions = [];
+  let markers = [];
 
   function overlays() {
     const { context, width, height } = canvasContext(overlay);
@@ -133,6 +134,17 @@ export function createWaveform(host, player, onSelection = () => {}, onView = ()
       context.fillStyle = "#aef6dd";
       if (start > 0 && start < width) context.fillRect(start, 0, 2, plot);
       if (end > 0 && end < width) context.fillRect(end - 2, 0, 2, plot);
+    }
+    context.fillStyle = "#e7bc70";
+    for (const marker of markers) {
+      const mark = x(marker.time);
+      if (mark < 0 || mark > width) continue;
+      context.fillRect(mark, 0, 1, plot);
+      context.beginPath();
+      context.moveTo(mark - 5, 0);
+      context.lineTo(mark + 5, 0);
+      context.lineTo(mark, 10);
+      context.fill();
     }
     const playhead = x(position);
     if (playhead >= 0 && playhead <= width) {
@@ -196,7 +208,19 @@ export function createWaveform(host, player, onSelection = () => {}, onView = ()
   };
   overlay.onpointerup = event => {
     if (!gesture || !overlay.hasPointerCapture(event.pointerId)) return;
-    if (!gesture.moved) player.seek(timeAt(event.clientX));
+    if (!gesture.moved) {
+      const clicked = timeAt(event.clientX);
+      const box = overlay.getBoundingClientRect();
+      const tolerance = (view.end - view.start) * 8 / box.width;
+      const marker = event.clientY - box.top < 14 && markers.find(mark => Math.abs(mark.time - clicked) <= tolerance);
+      const isActivityBand = event.clientY - box.top >= box.height - AXIS - 7 && event.clientY - box.top < box.height - AXIS;
+      const region = isActivityBand && regions.find(item => clicked >= item.start && clicked < item.end);
+      if (region) {
+        setSelection(region);
+        onSelection(region);
+      }
+      player.seek(marker ? marker.time : region ? region.start : clicked);
+    }
     else if (!gesture.pan) onSelection(selection);
     gesture = null;
   };
@@ -232,6 +256,7 @@ export function createWaveform(host, player, onSelection = () => {}, onView = ()
       onView(view);
     },
     setSelection,
+    setMarkers(next) { markers = next; overlays(); },
     setRegions(next) { regions = next; overlays(); },
     setView,
     snapshots: () => ({ peaks, sampleRate, view, selection, position }),

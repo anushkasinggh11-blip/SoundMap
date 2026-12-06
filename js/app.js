@@ -1,3 +1,5 @@
+import { createBookmarks } from "./bookmark-manager.js";
+import { createSegments } from "./segment-manager.js";
 import { createAnalysisPanel } from "./analysis-panel.js";
 import { sampleSeries } from "./audio-buffer-manager.js";
 import { createPlayer } from "./audio-player.js";
@@ -15,10 +17,13 @@ const windowChoice = $("fft-window");
 const spectrogram = createSpectrogram(player);
 const frequency = createFrequency(player, () => windowChoice.value, spectrogram.refresh);
 const waveform = createWaveform($("waveform-a"), player, selectRange, spectrogram.setView);
+const segments = createSegments(player, selectRange);
+const bookmarks = createBookmarks(player, waveform.setMarkers);
 const analysis = createAnalysisPanel(spectrogram.measure, player, waveform, selectRange);
 function selectRange(range) {
   waveform.setSelection(range);
   spectrogram.setSelection(range);
+  segments.setSelection(range);
 }
 let track;
 
@@ -39,7 +44,9 @@ function changeTrack(next) {
   channel.replaceChildren(...options);
   channel.disabled = !track;
   player.setBuffer(track?.buffer);
-  spectrogram.setSelection(null);
+  segments.setAudio(track?.metadata.duration);
+  bookmarks.setAudio(track?.metadata.duration);
+  selectRange(null);
   applyAudio();
 }
 audioSlot($("input-a"), changeTrack);
@@ -47,3 +54,4 @@ changeTrack(null);
 channel.onchange = () => applyAudio(true);
 windowChoice.onchange = () => { frequency.reset(); spectrogram.refresh(); };
 document.addEventListener("keydown", controls.shortcut);
+$("show-bookmarks").onclick = () => $("bookmarks").scrollIntoView({ block: "start" });

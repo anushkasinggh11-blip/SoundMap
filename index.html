@@ -9,7 +9,7 @@
 <body>
   <header class="masthead">
     <div><h1>SoundMap</h1><p>See what you hear.</p></div>
-    <nav aria-label="Studio"><button type="button" data-page="workspace" aria-pressed="true">Audio Workspace</button></nav>
+    <nav aria-label="Studio"><button type="button" data-page="workspace" aria-pressed="true">Audio Workspace</button><button type="button" id="show-bookmarks">Bookmarks</button></nav>
   </header>
   <main>
     <section id="workspace" aria-label="Audio Workspace">
@@ -21,6 +21,27 @@
         <span class="hint">Channel and window apply to the sample-based views. Live bars show the output mix.</span>
       </div>
       <div id="waveform-a"></div>
+      <section class="panel" id="segments" aria-labelledby="segments-title">
+        <h2 id="segments-title">Selected audio</h2>
+        <form class="controls" id="range-form">
+          <label>Start (s) <input id="range-start" type="number" min="0" step="any" required></label>
+          <label>End (s) <input id="range-end" type="number" min="0" step="any" required></label>
+          <button type="submit">Set selection</button>
+        </form>
+        <div class="controls">
+          <button type="button" id="preview-range">Preview selection</button>
+          <button type="button" id="loop-range">Loop selection</button>
+          <button type="button" id="clear-range">Clear selection</button>
+          <output id="range-state" class="time hint"></output>
+        </div>
+        <form class="controls" id="save-range">
+          <label>Segment title <input id="segment-title" maxlength="100" required></label>
+          <label>Segment note <input id="segment-note" maxlength="1000"></label>
+          <button type="submit">Save segment</button>
+          <button type="button" id="cancel-segment" hidden>Cancel edit</button>
+        </form>
+        <ul id="saved-ranges" class="event-list"></ul>
+      </section>
       <section class="panel" id="spectrogram" aria-labelledby="spectrogram-title">
         <div class="controls chart-tools">
           <h2 id="spectrogram-title">Spectrogram</h2>
@@ -68,6 +89,23 @@
           <output id="region-count" class="hint"></output>
         </div>
         <ul id="region-list" class="event-list"></ul>
+      </section>
+      <section class="panel" id="bookmarks" aria-labelledby="bookmarks-title">
+        <h2 id="bookmarks-title">Bookmarks</h2>
+        <form class="controls" id="bookmark-form">
+          <label>Bookmark time (s) <input id="bookmark-time" type="number" min="0" step="any" required></label>
+          <button type="button" id="bookmark-now">Use playhead</button>
+          <label>Title <input id="bookmark-title" maxlength="100" required></label>
+          <label>Category <select id="bookmark-category">
+            <option>Important Moment</option><option>Sound Effect</option><option>Voice</option>
+            <option>Music Change</option><option>Noise</option><option>Other</option>
+          </select></label>
+          <label>Personal note <input id="bookmark-note" maxlength="1000"></label>
+          <button type="submit" id="save-bookmark">Add bookmark</button>
+          <button type="button" id="cancel-bookmark" hidden>Cancel edit</button>
+        </form>
+        <p id="bookmark-state" class="hint" role="status"></p>
+        <ul id="bookmark-list" class="event-list"></ul>
       </section>
     </section>
   </main>
