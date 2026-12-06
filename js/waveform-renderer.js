@@ -109,6 +109,7 @@ export function createWaveform(host, player, onSelection = () => {}, onView = ()
   let selection;
   let position = 0;
   let gesture;
+  let regions = [];
 
   function overlays() {
     const { context, width, height } = canvasContext(overlay);
@@ -116,6 +117,14 @@ export function createWaveform(host, player, onSelection = () => {}, onView = ()
     context.clearRect(0, 0, width, height);
     if (!duration || width < 1 || plot < 1) return;
     const x = time => (time - view.start) / (view.end - view.start) * width;
+    const colors = { silent: "#384d675d", low: "#45484c60", high: "#328f7859", transient: "#ac724e69" };
+    for (const region of regions) {
+      const start = clamp(x(region.start), 0, width);
+      const end = clamp(x(region.end), 0, width);
+      if (end <= start) continue;
+      context.fillStyle = colors[region.type];
+      context.fillRect(start, plot - 7, Math.max(1, end - start), 7);
+    }
     if (selection) {
       const start = clamp(x(selection.start), 0, width);
       const end = clamp(x(selection.end), 0, width);
@@ -223,6 +232,7 @@ export function createWaveform(host, player, onSelection = () => {}, onView = ()
       onView(view);
     },
     setSelection,
+    setRegions(next) { regions = next; overlays(); },
     setView,
     snapshots: () => ({ peaks, sampleRate, view, selection, position }),
   };

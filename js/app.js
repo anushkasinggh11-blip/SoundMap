@@ -1,3 +1,4 @@
+import { createAnalysisPanel } from "./analysis-panel.js";
 import { sampleSeries } from "./audio-buffer-manager.js";
 import { createPlayer } from "./audio-player.js";
 import { audioSlot } from "./audio-slot.js";
@@ -13,7 +14,12 @@ const channel = $("channel");
 const windowChoice = $("fft-window");
 const spectrogram = createSpectrogram(player);
 const frequency = createFrequency(player, () => windowChoice.value, spectrogram.refresh);
-const waveform = createWaveform($("waveform-a"), player, spectrogram.setSelection, spectrogram.setView);
+const waveform = createWaveform($("waveform-a"), player, selectRange, spectrogram.setView);
+const analysis = createAnalysisPanel(spectrogram.measure, player, waveform, selectRange);
+function selectRange(range) {
+  waveform.setSelection(range);
+  spectrogram.setSelection(range);
+}
 let track;
 
 function applyAudio(preserve = false) {
@@ -22,6 +28,7 @@ function applyAudio(preserve = false) {
   spectrogram.setAudio(samples, rate);
   waveform.setAudio(samples, rate, preserve);
   frequency.setAudio(samples, rate);
+  analysis.setAudio(track?.metadata);
 }
 function changeTrack(next) {
   track = next;

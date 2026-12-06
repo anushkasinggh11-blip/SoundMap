@@ -51,6 +51,24 @@
         <output class="time hint" id="frequency-reading"></output>
         <p class="hint">Larger FFT sizes separate closer frequencies and cover a longer interval of audio.</p>
       </section>
+      <section class="panel" id="audio-analysis" aria-labelledby="analysis-title">
+        <div class="controls chart-tools">
+          <h2 id="analysis-title">Audio statistics and regions</h2>
+          <label>Silence threshold <input id="silence-threshold" type="range" min="0" max=".15" step=".001" value=".015"></label>
+          <output id="silence-value" class="time"></output>
+          <label>Activity threshold <input id="activity-threshold" type="range" min=".02" max=".9" step=".01" value=".18"></label>
+          <output id="activity-value" class="time"></output>
+        </div>
+        <p class="hint">Statistics use decoded samples for the selected analysis channel. Regions use 50 ms RMS levels.</p>
+        <p id="audio-analysis-state" class="hint" role="status">Load audio to measure it.</p>
+        <dl id="audio-statistics" class="file-meta"></dl>
+        <div class="controls">
+          <button type="button" id="previous-regions" disabled>Previous regions</button>
+          <button type="button" id="next-regions" disabled>Next regions</button>
+          <output id="region-count" class="hint"></output>
+        </div>
+        <ul id="region-list" class="event-list"></ul>
+      </section>
     </section>
   </main>
   <template id="audio-slot">

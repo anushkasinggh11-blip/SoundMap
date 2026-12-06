@@ -77,6 +77,7 @@ export function createSpectrogram(player) {
   let dirty = false;
   let revision = 0;
   let position = 0;
+  let pendingMeasure, measureCallback;
 
   function options() {
     return { scale: scale.value, range: frequencyBounds(rate, low.value, high.value, scale.value), intensity: Number(intensity.value) };
@@ -107,7 +108,14 @@ export function createSpectrogram(player) {
   }
 
   function request() {
-    if (!worker || busy || !view?.end) return;
+    if (!worker || busy) return;
+    if (pendingMeasure) {
+      busy = true;
+      worker.postMessage(pendingMeasure);
+      pendingMeasure = null;
+      return;
+    }
+    if (!dirty || !view?.end) return;
     dirty = false;
     busy = true;
     const size = Number($("fft-size").value);
@@ -163,6 +171,7 @@ export function createSpectrogram(player) {
       worker = null;
       spec = null;
       busy = dirty = false;
+      pendingMeasure = null;
       rate = sampleRate;
       low.max = high.max = String(rate ? rate / 2 : 24000);
       readout.value = "";
@@ -178,15 +187,22 @@ export function createSpectrogram(player) {
       };
       worker.onmessage = ({ data }) => {
         busy = false;
-        if (data.revision === revision) {
+        if (data.kind === "measure") measureCallback?.(data.value, data.revision);
+        else if (data.revision === revision) {
           spec = data.value;
           paint();
           updateLegend();
         }
-        if (dirty) request();
+        if (dirty || pendingMeasure) request();
       };
       worker.postMessage({ kind: "audio", samples: copy, rate }, [copy.buffer]);
       schedule();
+    },
+    measure(options, callback) {
+      if (!worker) return;
+      measureCallback = callback;
+      pendingMeasure = { kind: "measure", ...options };
+      request();
     },
     setView(next) { view = next; schedule(); },
     setSelection(next) { selection = next; overlays(); },

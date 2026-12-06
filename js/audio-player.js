@@ -14,10 +14,14 @@ export function createPlayer() {
   let volume = .55;
   let frame = 0;
   let revision = 0;
+  let segment;
   const listeners = new Set();
 
   function position() {
-    return node ? Math.min(buffer.duration, cursor + Math.max(0, context.currentTime - anchor) * rate) : cursor;
+    if (!node) return cursor;
+    const elapsed = Math.max(0, context.currentTime - anchor) * rate;
+    if (segment?.loop) return segment.start + (cursor - segment.start + elapsed) % (segment.end - segment.start);
+    return Math.min(segment?.end ?? buffer.duration, cursor + elapsed);
   }
 
   function state() {
@@ -57,7 +61,8 @@ export function createPlayer() {
   }
 
   function start(when = context.currentTime) {
-    if (cursor >= buffer.duration) cursor = 0;
+    if (segment && (cursor >= segment.end || cursor < segment.start)) cursor = segment.start;
+    else if (cursor >= buffer.duration) cursor = 0;
     node = context.createBufferSource();
     node.buffer = buffer;
     node.playbackRate.value = rate;
@@ -67,12 +72,19 @@ export function createPlayer() {
     node.onended = () => {
       node.disconnect();
       node = null;
-      cursor = buffer.duration;
+      cursor = segment?.end ?? buffer.duration;
+      segment = null;
       cancelAnimationFrame(frame);
       frame = 0;
       emit();
     };
-    node.start(when, cursor);
+    if (segment?.loop) {
+      node.loop = true;
+      node.loopStart = segment.start;
+      node.loopEnd = segment.end;
+      node.start(when, cursor);
+    } else if (segment) node.start(when, cursor, segment.end - cursor);
+    else node.start(when, cursor);
     frame = requestAnimationFrame(tick);
     emit();
   }
@@ -81,12 +93,34 @@ export function createPlayer() {
     const wasPlaying = Boolean(node);
     detach();
     cursor = clamp(time, 0, buffer?.duration ?? 0);
+    if (segment && (cursor < segment.start || cursor >= segment.end)) segment = null;
     if (wasPlaying && cursor < buffer.duration) start();
     else emit();
   }
 
+  async function play(when) {
+    if (!buffer || node) return;
+    const ctx = audioContext();
+    const job = ++revision;
+    await ctx.resume();
+    if (job !== revision) return;
+    start(Math.max(ctx.currentTime, when ?? ctx.currentTime));
+  }
+
   return {
     state,
+    play,
+    async playRange(range, loop = false) {
+      if (!buffer) return;
+      const start = clamp(range.start, 0, buffer.duration);
+      const end = clamp(range.end, start, buffer.duration);
+      if (end - start < 1 / buffer.sampleRate) return;
+      detach();
+      segment = { start, end, loop };
+      cursor = start;
+      emit();
+      await play();
+    },
     analyser() {
       if (!analyser) {
         analyser = audioContext().createAnalyser();
@@ -103,19 +137,12 @@ export function createPlayer() {
     setBuffer(next) {
       detach();
       buffer = next;
+      segment = null;
       cursor = 0;
       emit();
     },
-    async play(when) {
-      if (!buffer || node) return;
-      const ctx = audioContext();
-      const job = ++revision;
-      await ctx.resume();
-      if (job !== revision) return;
-      start(Math.max(ctx.currentTime, when ?? ctx.currentTime));
-    },
     pause() { cursor = position(); detach(); emit(); },
-    stop() { detach(); cursor = 0; emit(); },
+    stop() { detach(); segment = null; cursor = 0; emit(); },
     seek,
     setVolume(value) {
       volume = clamp(value, 0, 1);
