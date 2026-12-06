@@ -1,3 +1,4 @@
+import { createComparison } from "./comparison-view.js";
 import { createBookmarks } from "./bookmark-manager.js";
 import { createSegments } from "./segment-manager.js";
 import { createAnalysisPanel } from "./analysis-panel.js";
@@ -12,6 +13,7 @@ import { createWaveform } from "./waveform-renderer.js";
 
 const player = createPlayer();
 const controls = playerControls($("player-a"), player);
+const comparison = createComparison(player);
 const channel = $("channel");
 const windowChoice = $("fft-window");
 const spectrogram = createSpectrogram(player);
@@ -44,6 +46,7 @@ function changeTrack(next) {
   channel.replaceChildren(...options);
   channel.disabled = !track;
   player.setBuffer(track?.buffer);
+  comparison.setA(track);
   segments.setAudio(track?.metadata.duration);
   bookmarks.setAudio(track?.metadata.duration);
   selectRange(null);
@@ -53,5 +56,19 @@ audioSlot($("input-a"), changeTrack);
 changeTrack(null);
 channel.onchange = () => applyAudio(true);
 windowChoice.onchange = () => { frequency.reset(); spectrogram.refresh(); };
+$("fft-size").addEventListener("change", comparison.refresh);
 document.addEventListener("keydown", controls.shortcut);
-$("show-bookmarks").onclick = () => $("bookmarks").scrollIntoView({ block: "start" });
+function showPage(page) {
+  for (const button of document.querySelectorAll("[data-page]")) {
+    const active = page === button.dataset.page;
+    $(button.dataset.page).hidden = !active;
+    button.setAttribute("aria-pressed", String(active));
+  }
+  comparison.setVisible(page === "compare");
+}
+
+for (const button of document.querySelectorAll("[data-page]")) button.onclick = () => showPage(button.dataset.page);
+$("show-bookmarks").onclick = () => {
+  showPage("workspace");
+  $("bookmarks").scrollIntoView({ block: "start" });
+};

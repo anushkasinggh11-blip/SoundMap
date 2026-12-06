@@ -9,7 +9,7 @@
 <body>
   <header class="masthead">
     <div><h1>SoundMap</h1><p>See what you hear.</p></div>
-    <nav aria-label="Studio"><button type="button" data-page="workspace" aria-pressed="true">Audio Workspace</button><button type="button" id="show-bookmarks">Bookmarks</button></nav>
+    <nav aria-label="Studio"><button type="button" data-page="workspace" aria-pressed="true">Audio Workspace</button><button type="button" data-page="compare" aria-pressed="false">Compare</button><button type="button" id="show-bookmarks">Bookmarks</button></nav>
   </header>
   <main>
     <section id="workspace" aria-label="Audio Workspace">
@@ -106,6 +106,48 @@
         </form>
         <p id="bookmark-state" class="hint" role="status"></p>
         <ul id="bookmark-list" class="event-list"></ul>
+      </section>
+    </section>
+    <section id="compare" aria-label="Compare recordings" hidden>
+      <section class="panel">
+        <h2>Recording comparison</h2>
+        <p id="compare-a-status" class="hint">Load recording A in Audio Workspace.</p>
+        <div id="input-b"></div>
+        <div class="controls compare-transport">
+          <button type="button" id="play-both">Play together</button>
+          <button type="button" id="pause-both">Pause both</button>
+          <button type="button" id="stop-both">Stop both</button>
+          <form id="seek-both-form" class="controls">
+            <label>Shared position (s) <input type="number" id="seek-both" min="0" step="any" required></label>
+            <button type="submit">Seek both</button>
+          </form>
+          <p id="compare-status" role="status" class="hint"></p>
+        </div>
+      </section>
+      <div class="comparison-grid">
+        <section aria-label="Recording A"><h2>Recording A</h2><div id="compare-player-a"></div><div id="compare-wave-a"></div></section>
+        <section aria-label="Recording B"><h2>Recording B</h2><div id="compare-player-b"></div><div id="compare-wave-b"></div></section>
+      </div>
+      <section class="panel" aria-labelledby="compare-result-title">
+        <h2 id="compare-result-title">Duration and amplitude</h2>
+        <div class="comparison-grid">
+          <section aria-label="A metrics"><h3>Recording A</h3><dl id="compare-metrics-a" class="file-meta"></dl></section>
+          <section aria-label="B metrics"><h3>Recording B</h3><dl id="compare-metrics-b" class="file-meta"></dl></section>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Average frequency profiles</h2>
+        <p class="hint">RMS bin magnitudes from time-spaced Hann windows. Green A, amber B.</p>
+        <canvas class="frequency-plot chart" id="compare-frequency" aria-label="Average frequency profiles for recordings A and B"></canvas>
+      </section>
+      <section class="panel">
+        <div class="controls">
+          <h2>Sample-level difference</h2>
+          <label>B offset (s) <input type="number" id="compare-offset" value="0" step="any"></label>
+        </div>
+        <p class="hint">Positive offset skips the start of B. Only overlapping samples count. Small timing shifts can change these metrics without changing how the audio sounds.</p>
+        <p class="hint" role="status" id="difference-state"></p>
+        <dl class="file-meta" id="compare-difference"></dl>
       </section>
     </section>
   </main>
