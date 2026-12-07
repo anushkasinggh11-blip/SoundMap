@@ -25,7 +25,7 @@ export function createPlayer() {
   }
 
   function state() {
-    return { position: position(), duration: buffer?.duration ?? 0, playing: Boolean(node), rate, volume };
+    return { position: position(), duration: buffer?.duration ?? 0, playing: Boolean(node), looping: Boolean(node && segment?.loop), rate, volume };
   }
 
   function emit() {
@@ -139,6 +139,13 @@ export function createPlayer() {
       buffer = next;
       segment = null;
       cursor = 0;
+      emit();
+    },
+    clearRange() {
+      if (!segment) return;
+      cursor = position();
+      detach();
+      segment = null;
       emit();
     },
     pause() { cursor = position(); detach(); emit(); },

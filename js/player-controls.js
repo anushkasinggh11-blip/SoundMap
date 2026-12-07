@@ -9,6 +9,8 @@ export function playerControls(host, player) {
   const seconds = root.querySelector('[name="seconds"]');
   const clock = root.querySelector(".clock");
   const error = root.querySelector(".player-error");
+  const fields = [...root.querySelectorAll("input,select,button")];
+  let previousDuration;
   const buttons = Object.fromEntries([...root.querySelectorAll("[data-player]")].map(button => [button.dataset.player, button]));
 
   function play() {
@@ -29,12 +31,14 @@ export function playerControls(host, player) {
   };
 
   player.subscribe(({ position, duration, playing, rate, volume: level }) => {
-    root.querySelectorAll("input,select,button").forEach(control => { control.disabled = !duration; });
+    if (previousDuration !== duration) {
+      for (const control of fields) control.disabled = !duration;
+      seek.max = seconds.max = String(duration);
+      previousDuration = duration;
+    }
     buttons.play.disabled = !duration || playing;
     buttons.pause.disabled = !playing;
-    seek.max = String(duration);
     seek.value = String(position);
-    seconds.max = String(duration);
     volume.value = String(level);
     speed.value = String(rate);
     clock.value = timeLabel(position) + " / " + timeLabel(duration);

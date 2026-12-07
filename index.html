@@ -9,7 +9,9 @@
 <body>
   <header class="masthead">
     <div><h1>SoundMap</h1><p>See what you hear.</p></div>
-    <nav aria-label="Studio"><button type="button" data-page="workspace" aria-pressed="true">Audio Workspace</button><button type="button" data-page="compare" aria-pressed="false">Compare</button><button type="button" id="show-bookmarks">Bookmarks</button></nav>
+    <nav aria-label="Studio"><button type="button" data-page="workspace" aria-pressed="true">Audio Workspace</button><button type="button" data-page="compare" aria-pressed="false">Compare</button><button type="button" id="show-bookmarks">Bookmarks</button>
+      <button type="button" data-page="sessions" aria-pressed="false">Sessions</button>
+      <button type="button" data-page="settings" aria-pressed="false">Settings</button></nav>
   </header>
   <main>
     <section id="workspace" aria-label="Audio Workspace">
@@ -160,6 +162,33 @@
         <p class="hint">Positive offset skips the start of B. Only overlapping samples count. Small timing shifts can change these metrics without changing how the audio sounds.</p>
         <p class="hint" role="status" id="difference-state"></p>
         <dl class="file-meta" id="compare-difference"></dl>
+      </section>
+    </section>
+    <section id="sessions" aria-label="Saved sessions" hidden>
+      <section class="panel">
+        <h2>Analysis sessions</h2>
+        <form class="controls" id="session-form">
+          <label>Session name <input id="session-name" maxlength="100" required></label>
+          <label><input id="session-keep-audio" type="checkbox"> Keep an original audio copy in this browser</label>
+          <button type="submit">Save session</button>
+          <button type="button" id="session-new" hidden>Save as new instead</button>
+        </form>
+        <p class="hint">Metadata-only sessions can be reopened by choosing the original file again. Session JSON contains analysis data.</p>
+        <p id="session-state" class="hint" role="status"></p>
+        <input id="session-source" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.aac" hidden>
+        <ul id="session-list" class="event-list"></ul>
+      </section>
+    </section>
+    <section id="settings" aria-label="Analysis settings" hidden>
+      <section class="panel">
+        <h2>Workspace defaults</h2>
+        <p class="hint">Adjust FFT, frequencies, intensity, channel, thresholds and playback in the workspace. Save those settings here to use them again.</p>
+        <dl class="file-meta" id="settings-summary"></dl>
+        <div class="controls">
+          <button type="button" id="remember-settings">Save current settings as defaults</button>
+          <button type="button" id="reset-settings">Restore factory defaults</button>
+        </div>
+        <p id="settings-state" class="hint" role="status"></p>
       </section>
     </section>
   </main>

@@ -24,6 +24,7 @@ export function createSegments(player, onSelection) {
   let selection;
   let items = [];
   let editing;
+  let wasLooping = false;
 
   function controls() {
     for (const field of rangeForm.elements) field.disabled = !duration;
@@ -85,14 +86,18 @@ export function createSegments(player, onSelection) {
 
   function play(isLoop) {
     if (!selection) return;
-    player.playRange(selection, isLoop).then(() => {
-      if (isLoop) status.value = "Looping selection. Use Stop to exit the loop.";
-    }).catch(error => { status.value = error.message; });
+    player.playRange(selection, isLoop).catch(error => { status.value = error.message; });
   }
+
+  player.subscribe(({ looping }) => {
+    if (looping && selection) status.value = "Looping selection. Use Stop to exit the loop.";
+    else if (wasLooping && selection) status.value = "Length " + timeLabel(selection.end - selection.start);
+    wasLooping = looping;
+  });
 
   preview.onclick = () => play(false);
   loop.onclick = () => play(true);
-  clear.onclick = () => { onSelection(null); resetEdit(); };
+  clear.onclick = () => { player.clearRange(); onSelection(null); resetEdit(); };
   cancel.onclick = resetEdit;
   saveForm.onsubmit = event => {
     event.preventDefault();

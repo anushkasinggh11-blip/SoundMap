@@ -122,7 +122,12 @@ export function createComparison(playerA) {
   }
   $("play-both").onclick = async () => {
     try {
-      both(player => { player.pause(); player.seek(Number(shift.value) || 0); });
+      const position = Number(shift.value) || 0;
+      if (position < 0 || position >= Math.min(items.A.buffer.duration, items.B.buffer.duration)) {
+        transport.textContent = "Choose a shared position before the end of both recordings.";
+        return;
+      }
+      both(player => { player.pause(); player.seek(position); });
       const context = audioContext();
       await context.resume();
       const start = context.currentTime + .06;

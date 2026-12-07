@@ -1,3 +1,5 @@
+import { createSessions } from "./session-manager.js";
+import { createSettings, settingIds } from "./settings-manager.js";
 import { createExports } from "./export-manager.js";
 import { createComparison } from "./comparison-view.js";
 import { createBookmarks } from "./bookmark-manager.js";
@@ -26,10 +28,8 @@ const analysis = createAnalysisPanel(spectrogram.measure, player, waveform, sele
 const exports = createExports(exportSnapshot);
 
 function getSettings() {
-  const ids = ["channel", "fft-size", "fft-window", "frequency-mode", "frequency-scale", "low-hz", "high-hz",
-    "intensity", "silence-threshold", "activity-threshold"];
   return {
-    ...Object.fromEntries(ids.map(id => [id, $(id).value])),
+    ...Object.fromEntries(settingIds.map(id => [id, $(id).value])),
     rate: player.state().rate, volume: player.state().volume, view: waveform.snapshots().view,
   };
 }
@@ -67,6 +67,8 @@ function changeTrack(next) {
     options.push(new Option("Channel " + (i + 1), String(i)));
   }
   channel.replaceChildren(...options);
+  settings.applyChannel();
+  sessions.detach();
   channel.disabled = !track;
   player.setBuffer(track?.buffer);
   comparison.setA(track);
@@ -75,8 +77,34 @@ function changeTrack(next) {
   selectRange(null);
   applyAudio();
 }
-audioSlot($("input-a"), changeTrack);
+const slot = audioSlot($("input-a"), changeTrack, "A");
+function applySettings(values, restoreView = false) {
+  for (const id of settingIds) {
+    const control = $(id);
+    const value = values[id];
+    if (control.tagName !== "SELECT" || [...control.options].some(option => option.value === value)) control.value = value;
+  }
+  player.setRate(values.rate);
+  player.setVolume(values.volume);
+  applyAudio(true);
+  if (restoreView && track && values.view) waveform.setView(values.view.start, values.view.end - values.view.start);
+}
+
+async function reopenSession(record, file) {
+  const loaded = await slot.pick(file);
+  if (!loaded) throw new Error("The original audio could not be reopened.");
+  applySettings(settings.normalize(record.report.analysisSettings), true);
+  const { selection, bookmarks: marks, annotations } = record.report;
+  bookmarks.setAudio(loaded.metadata.duration, marks);
+  segments.setAudio(loaded.metadata.duration, annotations);
+  selectRange(selection);
+  player.seek(record.position ?? 0);
+  showPage("workspace");
+}
+const sessions = createSessions(exportSnapshot, reopenSession);
+const settings = createSettings(getSettings, values => applySettings(values));
 changeTrack(null);
+settings.load();
 channel.onchange = () => applyAudio(true);
 windowChoice.onchange = () => { frequency.reset(); spectrogram.refresh(); };
 $("fft-size").addEventListener("change", comparison.refresh);
@@ -88,6 +116,8 @@ function showPage(page) {
     button.setAttribute("aria-pressed", String(active));
   }
   comparison.setVisible(page === "compare");
+  if (page === "sessions") sessions.show();
+  if (page === "settings") settings.show();
 }
 
 for (const button of document.querySelectorAll("[data-page]")) button.onclick = () => showPage(button.dataset.page);
